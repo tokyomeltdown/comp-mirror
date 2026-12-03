@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Comp Mirror — Compression, understood.</title>
+<title>Comp Mirror — what your compressor really does to every hit</title>
 <meta name="description" content="Comp Mirror shows what your compressor really does to every hit, measured from the sound: one instance before it and one after. AU, VST3 and AAX for macOS. $29.">
 <meta name="theme-color" content="#eceef0">
 <link rel="canonical" href="https://tokyomeltdown.github.io/comp-mirror/">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Comp Mirror — Compression, understood.">
+<meta property="og:title" content="Comp Mirror — what your compressor really does to every hit">
 <meta property="og:description" content="One Comp Mirror before your compressor, one after, and you see what it really does to every hit.">
 <meta property="og:url" content="https://tokyomeltdown.github.io/comp-mirror/">
 <meta property="og:image" content="https://tokyomeltdown.github.io/comp-mirror/og-image.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Comp Mirror">
 <meta property="og:site_name" content="tokyomeltdown">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Comp Mirror — Compression, understood.">
+<meta name="twitter:title" content="Comp Mirror — what your compressor really does to every hit">
 <meta name="twitter:description" content="One before your compressor and one after, and you see what it really does to every hit.">
 <meta name="twitter:image" content="https://tokyomeltdown.github.io/comp-mirror/og-image.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -31,200 +31,102 @@
 (function(){ if (Date.now() < Date.UTC(2026, 11, 9, 8, 0, 0)) document.documentElement.classList.add('is-free'); })();
 </script>
 <style>
-/* The same family as the hub and EQ Mirror: hairline grid, small spaced-out
-   mono labels, plain buttons. The ground is light because the plug-in is.
-   The two accents are the plug-in's own: teal for what the compressor took
-   off, terracotta for what it added. */
+/* A product page: the plug-in's own window first, then what it does beside
+   what it costs. The ground is light because the plug-in is. */
 :root{
-  --bg:#eceef0; --ink:#1b1f23; --sub:#4f565e; --muted:#666d75; --line:rgba(60,66,72,.14); --grid:rgba(60,66,72,.05);
-  --boost:#c86a4f; --cut:#2f9088; --boostText:#a8543c; --cutText:#237a73;
-  --panel:#eceef0; --curve:#2b3238;
+  --bg:#eceef0; --ink:#1b1f23; --sub:#4f565e; --muted:#666d75; --line:rgba(60,66,72,.16); --grid:rgba(60,66,72,.05);
+  --boost:#c86a4f; --cutText:#237a73;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
-  --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden;
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Hiragino Sans","Noto Sans JP",sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:48px 48px;background-position:-1px -1px}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
 
-/* Every string is present twice; one class on <body> picks the language. */
-.en,.ja{display:none}
-body.lang-en .en{display:initial} body.lang-ja .ja{display:initial}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 
-/* Stronger than .btn, which comes later and would show the buttons again. */
+/* The launch offer swaps .paid for .free while html has .is-free. Stronger
+   than .btn, which comes later and would show the buttons again. */
 .free,a.btn.free{display:none}
 html.is-free .free{display:revert}
 html.is-free a.btn.free{display:inline-flex}
 html.is-free .paid,html.is-free a.btn.paid{display:none}
-
-.k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+/* What it will cost, struck through by the accent the plug-in keeps for it. */
+.was{font-weight:500;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--boost);text-decoration-thickness:.1em}
+.btn .was{color:rgba(236,238,240,.62);margin-right:2px}
 
 /* ---------------- top bar ---------------- */
-.top{position:sticky;top:0;z-index:20;background:rgba(236,238,240,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}
+.top{position:sticky;top:0;z-index:20;background:rgba(236,238,240,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}
 .top .inner{max-width:1040px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:-.01em}
 .brand b{font-weight:700}
 .right{display:flex;align-items:center;gap:12px}
-.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.lang button{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;padding:5px 11px;cursor:pointer}
-.lang button.on{background:var(--ink);color:var(--bg);font-weight:600}
-.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:600;font-size:14px;padding:10px 20px;white-space:nowrap;transition:background .3s,box-shadow .3s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font-weight:600;font-size:14px;padding:10px 20px;white-space:nowrap;transition:background .2s}
 .btn.solid{background:var(--ink);color:var(--bg)}
-.btn.solid:hover{box-shadow:0 12px 36px -12px rgba(200,106,79,.6)}
+.btn.solid:hover{background:#30363c}
 .btn.ghost{border:1px solid rgba(27,31,35,.28);color:var(--ink)}
 .btn.ghost:hover{background:rgba(27,31,35,.05)}
 .btn.big{font-size:16px;padding:14px 26px}
 
-/* ---------------- hero ---------------- */
-.hero{padding:96px 0 40px}
-.hero h1{font-size:clamp(38px,6.6vw,72px);line-height:1.02;font-weight:700;letter-spacing:-.035em;margin:18px 0 20px}
-body.lang-ja .hero h1{font-size:clamp(32px,5.6vw,60px);line-height:1.14;letter-spacing:-.01em}
-.hero p.lede{color:var(--sub);font-size:clamp(17px,2vw,20px);max-width:34em}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
-.offer{font-size:17px;font-weight:600;color:var(--sub);margin-top:18px}
-.offer b{font-size:22px;font-weight:700;color:var(--cutText);margin:0 4px}
-/* What it will cost, struck through by the accent the page keeps for it. */
-.was{font-weight:500;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--boost);text-decoration-thickness:.1em}
-.btn .was{color:rgba(236,238,240,.62);margin-right:2px}
-.price .was{font-size:.52em;letter-spacing:-.02em;margin-right:.3em;vertical-align:.1em}
-.fine{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);margin-top:16px}
+/* ---------------- name and window ---------------- */
+.head{padding:72px 0 32px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.head h1{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:700;letter-spacing:-.035em;margin-top:14px}
+.head p{color:var(--sub);font-size:clamp(17px,2vw,19px);margin-top:14px;max-width:32em}
+.shot{margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px rgba(27,31,35,.12),0 24px 56px -32px rgba(27,31,35,.5)}
 
-/* ---------------- the demo: the plug-in drawn, with a stand-in compressor ---------------- */
-.demo{margin:64px 0 0}
-.inserts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;min-height:34px}
-.inserts .k{margin-right:4px}
-.slots{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.slot{font-size:12.5px;padding:6px 12px;border-radius:7px;background:rgba(255,255,255,.55);border:1px solid rgba(27,31,35,.14);color:var(--sub);white-space:nowrap}
-.slot.me{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
-.arr{color:var(--muted);font-family:var(--mono);font-size:12px}
-.inserts .say2{font-size:13px;color:var(--muted);margin-left:auto}
-.win{border-radius:12px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 24px 60px -30px rgba(27,31,35,.45),0 0 0 1px rgba(27,31,35,.10);background:var(--panel)}
-.tbar{position:relative;height:26px;display:flex;align-items:center;padding:0 12px;gap:6px;background:#dde0e3;border-bottom:1px solid rgba(27,31,35,.08);border-radius:12px 12px 0 0}
-.tbar i{width:9px;height:9px;border-radius:50%;background:rgba(27,31,35,.18)}
-.tbar>span{position:absolute;left:0;right:0;text-align:center;font-size:11.5px;color:#5d646c;pointer-events:none}
-.tbar.dark{background:#1b1e22;border-bottom-color:rgba(255,255,255,.06)}
-.tbar.dark i{background:rgba(255,255,255,.18)}
-.tbar.dark>span{color:#9aa0a7}
+/* ---------------- description beside the purchase box ---------------- */
+.body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;margin-top:72px;align-items:start}
+.about h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:0 0 12px}
+.about h2:not(:first-child){margin-top:44px}
+.about p{color:var(--sub);font-size:16px;max-width:36em}
+.about p+p{margin-top:12px}
 
-/* The window's header: the name, then the figures in two pairs, each pair
-   over the plot it comes from (the plug-in's figureArea). */
-.ph{position:relative;height:66px;color:#3c4248;background:#e9eaec}
-.ph .logo{position:absolute;left:18px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;font-size:15px}
-.ph .logo span{color:#6f767e}
-.ph .logo b{font-weight:700;color:#3c4248}
-.ph .group{position:absolute;top:50%;transform:translateY(-50%);right:26.55%;display:flex;gap:26px}
-.ph .group.second{right:3.27%}
-.fig{position:relative;text-align:right;cursor:default}
-.ph .group .fig{min-width:58px}
-.ph .group.second .fig{min-width:84px}
-.fig .n{font-size:10px;color:#878e96;font-weight:700;white-space:nowrap}
-.fig .v{font-size:19px;font-weight:700;color:#3c4248;font-variant-numeric:tabular-nums;line-height:1.2;white-space:pre}
-.fig .v small{font-size:10.5px;font-weight:400;color:#878e96;margin-left:4px;white-space:pre}
-.fig .tip{position:absolute;right:0;top:calc(100% + 8px);width:250px;padding:10px 12px;border-radius:8px;background:#fff;box-shadow:0 10px 30px -12px rgba(27,31,35,.45),0 0 0 1px rgba(27,31,35,.1);font-size:12px;line-height:1.45;color:#3c4248;text-align:left;font-weight:400;opacity:0;visibility:hidden;transition:opacity .15s;z-index:5;pointer-events:none}
-.fig:hover .tip,.fig:focus .tip{opacity:1;visibility:visible}
-.plots{display:grid;grid-template-columns:820fr 280fr;background:var(--panel);border-radius:0 0 12px 12px;overflow:hidden}
-.plots canvas{display:block;width:100%;aspect-ratio:var(--ar)}
-#cv{--ar:820/494}
-#hv{--ar:280/494}
+.box{border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.45);padding:24px}
+.box .price{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1;margin-top:10px}
+.box .price .was{font-size:.52em;letter-spacing:-.02em;margin-right:.3em;vertical-align:.1em}
+.box .until{color:var(--cutText);font-weight:600;font-size:14px;margin-top:8px}
+.box .terms{color:var(--sub);font-size:14px;margin-top:10px}
+.box .terms span{white-space:nowrap}
+.box .lead{color:var(--ink);font-size:14px;margin-top:16px}
+.box .btn{width:100%;margin-top:18px}
+.box .btn+.btn{margin-top:10px}
+.box .trial{color:var(--sub);font-size:13.5px;margin-top:18px}
+.box dl{margin-top:22px;border-top:1px solid var(--line)}
+.box dl div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.box dt{color:var(--muted)}
+.box dd a{border-bottom:1px solid rgba(27,31,35,.3)}
+.box dd a:hover{border-color:var(--ink)}
+.box .eula{font-size:12.5px;color:var(--muted);margin-top:14px}
+.box .eula a{border-bottom:1px solid rgba(27,31,35,.25)}
 
-.gap{height:18px}
-/* The stand-in compressor: a dark panel with four knobs, its own window. */
-.cowin{width:84%;margin-left:8%;background:linear-gradient(#2c3036,#24272c);color:#e9ebee;box-shadow:0 30px 70px -28px rgba(27,31,35,.6),0 0 0 1px rgba(27,31,35,.18)}
-.cobody{padding:18px 28px 18px}
-.cohead{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.12)}
-.cohead .t{font-size:15px;font-weight:600;letter-spacing:.24em}
-.cohead .v{font-size:9.5px;letter-spacing:.3em;color:#9aa0a7;display:flex;align-items:center;gap:10px}
-.cohead .v i{width:7px;height:7px;border-radius:50%;background:#f0a04b;box-shadow:0 0 8px rgba(240,160,75,.8)}
-.knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-top:12px}
-.knob{display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none}
-.knob svg{width:112px;height:104px;overflow:visible;touch-action:none;cursor:ns-resize;outline:none}
-.knob svg:focus-visible .cap{stroke:#f0a04b;stroke-width:2}
-.knob .name{font-size:11px;font-weight:700;letter-spacing:.2em;margin-top:2px}
-.knob .val{font-family:var(--mono);font-size:11px;color:#f0a04b;height:16px;opacity:0;transition:opacity .2s}
-.knob.active .val{opacity:1}
-.demo .say{display:flex;justify-content:flex-end;margin-top:14px}
-
-/* A real screenshot, under the drawing. */
-.shot{width:84%;margin:64px 0 0 8%}
-.shot img{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 0 0 1px rgba(27,31,35,.10),0 18px 40px -26px rgba(27,31,35,.5)}
-.shot figcaption{margin-top:10px;color:var(--muted);font-size:12.5px}
-
-/* ---------------- three things ---------------- */
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:96px}
-.three>div{padding:28px 24px 30px 0}
-.three>div+div{padding-left:24px;border-left:1px solid var(--line)}
-.three h3{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:12px 0 8px}
-.three p{color:var(--sub);font-size:14.5px}
-
-/* ---------------- price ---------------- */
-.buy{padding:96px 0 0;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:end}
-.buy .price{font-size:clamp(56px,8vw,88px);font-weight:700;letter-spacing:-.04em;line-height:1;margin-top:14px}
-.buy .until{color:var(--cutText);font-weight:600;font-size:15px;margin-top:10px}
-.buy ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--sub)}
-.buy .side p{color:var(--sub);font-size:15px;margin-bottom:22px}
-.buy .side p.lead{color:var(--ink);font-size:16px;font-weight:500;margin-bottom:10px}
-html.is-free .buy .side p.lead+p{font-size:14px;color:var(--muted)}
-
-/* ---------------- spec ---------------- */
-.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:72px}
-.spec>div{padding:24px 20px 26px 0}
-.spec>div+div{padding-left:20px;border-left:1px solid var(--line)}
-.spec .v{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:10px 0 6px}
-.spec p{color:var(--muted);font-size:13.5px}
-
-.more{margin:56px 0 0;color:var(--sub);font-size:15px}
+.more{margin:72px 0 0;color:var(--sub);font-size:15px}
 .more a{border-bottom:1px solid rgba(27,31,35,.3)}
 .more a:hover{border-color:var(--ink)}
 
-footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;color:var(--muted);font-size:12.5px}
+footer{margin-top:88px;border-top:1px solid var(--line);padding:30px 0 56px;color:var(--muted);font-size:12.5px;background:rgba(236,238,240,.9)}
 footer .links{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:14px}
 footer a:hover{color:var(--ink)}
 
-@media(max-width:820px){
-  .three,.spec{grid-template-columns:1fr}
-  .three>div,.three>div+div,.spec>div,.spec>div+div{padding:22px 0;border-left:0}
-  .three>div+div,.spec>div+div{border-top:1px solid var(--line)}
-  .buy{grid-template-columns:1fr;gap:12px}
-  .hero{padding-top:64px}
-  .ph{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:10px 16px}
-  .ph .logo{position:static;transform:none;grid-column:1/-1}
-  .ph .group,.ph .group.second{position:static;transform:none;gap:12px;justify-content:space-between}
-  .ph .group .fig,.ph .group.second .fig{min-width:0}
-  .fig{position:static;text-align:left;min-width:0}
-  .fig .tip{left:12px;right:12px;top:calc(100% + 2px);width:auto}
-  .plots{grid-template-columns:1fr}
-  #cv{--ar:1.5/1}
-  #hv{--ar:1.9/1;border-top:3px solid #e9eaec}
+@media(max-width:860px){
+  .body{grid-template-columns:1fr;gap:40px}
+  .head{padding-top:48px}
 }
 @media(max-width:620px){
-  .cobody{padding:14px 12px 12px}
-  .cowin{width:100%;margin-left:0}
-  .shot{width:100%;margin-left:0}
-  .inserts .say2{display:none}
-  .slot{font-size:11.5px;padding:5px 9px}
-  .cohead .t{font-size:12px;letter-spacing:.14em}
-  .cohead .v{font-size:8.5px;letter-spacing:.2em}
-  .knobs{grid-template-columns:1fr 1fr}
-  .knob svg{width:96px;height:90px}
-  .brand span{display:none}
   .top .inner{padding:10px 16px}
+  .head .cta{width:100%}
 }
-/* The narrowest phones: the two pairs of figures, one over the other. */
 @media(max-width:380px){
-  .ph{grid-template-columns:1fr;padding:8px 12px}
-  .ph .group{justify-content:flex-start;gap:28px}
-  .ph .group .fig{flex:1 1 0}
   .top .was{display:none}
-  .wrap{padding:0 16px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body class="lang-en">
+<body>
 
 <header class="top"><div class="inner">
   <a class="brand" href="./">
@@ -235,709 +137,92 @@ footer a:hover{color:var(--ink)}
     </svg>
     <span><b>Comp</b> Mirror</span></a>
   <div class="right">
-    <div class="lang"><button id="btn-en" class="on" aria-pressed="true">EN</button><button id="btn-ja" aria-pressed="false">日本語</button></div>
-    <a class="btn solid paid" href="https://tokyomeltdown.gumroad.com/l/compmirror" target="_blank" rel="noopener"><span class="en">Buy $29</span><span class="ja">購入 $29</span></a>
-    <a class="btn solid free" href="https://tokyomeltdown.gumroad.com/l/compmirror/COMPMIRROR" target="_blank" rel="noopener"><s class="was">$29</s> <span class="en">Get it free</span><span class="ja">無料で入手</span></a>
+    <a class="btn solid paid" href="https://tokyomeltdown.gumroad.com/l/compmirror" target="_blank" rel="noopener">Buy $29</a>
+    <a class="btn solid free" href="https://tokyomeltdown.gumroad.com/l/compmirror/COMPMIRROR" target="_blank" rel="noopener"><s class="was">$29</s> Get it free</a>
   </div>
 </div></header>
 
 <main class="wrap">
 
-<section class="hero">
-  <div class="k"><span class="en">Comp Mirror · AU · VST3 · AAX · for macOS</span><span class="ja">Comp Mirror · AU · VST3 · AAX · macOS</span></div>
-  <h1><span class="en">Compression, understood.</span><span class="ja">コンプレッションを<br>知る。</span></h1>
-  <p class="lede">
-    <span class="en">What your compressor really does to every hit, measured from the sound. Put one Comp Mirror before it and one after.</span>
-    <span class="ja">コンプが実際にしていることを、音から測って描きます。コンプの前と後ろに Comp Mirror を 1つずつ挿すだけです。</span>
-  </p>
+<section class="head">
+  <div>
+    <div class="k">Plug-in for macOS · AU · VST3 · AAX</div>
+    <h1>Comp Mirror</h1>
+    <p>What your compressor really does to every hit, measured from the sound.</p>
+  </div>
   <div class="cta">
-    <a class="btn solid big paid" href="https://tokyomeltdown.gumroad.com/l/compmirror" target="_blank" rel="noopener"><span class="en">Buy — $29</span><span class="ja">購入する — $29</span></a>
-    <a class="btn solid big free" href="https://tokyomeltdown.gumroad.com/l/compmirror/COMPMIRROR" target="_blank" rel="noopener"><span class="en">Get it free</span><span class="ja">無料で入手する</span></a>
-    <a class="btn ghost big dl" href="https://github.com/tokyomeltdown/comp-mirror/releases/latest/download/CompMirror.pkg"><span class="paid"><span class="en">Try 14 days free</span><span class="ja">14日間ためす</span></span><span class="free"><span class="en">Try it first</span><span class="ja">先に試す</span></span></a>
-  </div>
-  <p class="offer free"><s class="was">$29</s> <b><span class="en">Free</span><span class="ja">無料</span></b> <span class="en">until December 8, then $29</span><span class="ja">12月8日まで。以降 $29</span></p>
-  <p class="fine">macOS 12+ · Apple silicon &amp; Intel · <span class="en">Signed &amp; notarized</span><span class="ja">署名・公証済み</span></p>
-
-  <!-- A drawing of the plug-in rather than a screenshot, in its colours and
-       with its rules: the last four seconds, make-up left out, the last 8
-       hits lined up where they start, and the four figures worked out as the
-       plug-in works them out (AVG GR and CREST CHANGE over four seconds, GR
-       PER HIT and GR AT PEAK the median of the last eight hits). The
-       compressor is a stand-in, a plain feed-forward one, run on a drawn
-       envelope. -->
-  <div class="demo">
-    <div class="inserts">
-      <span class="k"><span class="en">Inserts</span><span class="ja">インサート</span></span>
-      <span class="slots"><span class="slot me">Comp Mirror</span><span class="arr">→</span><span class="slot">Analog Compressor</span><span class="arr">→</span><span class="slot me">Comp Mirror</span></span>
-      <span class="say2"><span class="en">One before your compressor, one after</span><span class="ja">コンプの前後に 1つずつ</span></span>
-    </div>
-    <div class="win">
-      <div class="tbar"><i></i><i></i><i></i><span>Comp Mirror</span></div>
-      <div class="ph">
-        <span class="logo">
-          <svg width="22" height="20" viewBox="-2 0 24 22" fill="none" stroke-linecap="round" stroke="#3c4248" aria-hidden="true"><line x1="-1" y1="11" x2="21" y2="11" stroke-opacity=".3" stroke-width=".9"/><path d="M0 13 C4 13 6 19 10 19 C14 19 16 15 20 15" stroke-opacity=".38" stroke-width="1.7"/><path d="M0 9 C4 9 6 3 10 3 C14 3 16 7 20 7" stroke-width="1.7"/></svg>
-          <span><b>Comp</b> Mirror</span>
-        </span>
-        <div class="group">
-          <div class="fig" tabindex="0"><div class="n">AVG GR</div><div class="v"><span id="f-avg">—</span><small>dB</small></div><div class="tip"><span class="en">How much the compressor turned down on average over the last 4 seconds, where it was measured: about where its own meter sits.</span><span class="ja">直近 4秒の、測れたところでコンプが下げた量の平均です。コンプ自身のメーターに近い値です。</span></div></div>
-          <div class="fig" tabindex="0"><div class="n">CREST CHANGE</div><div class="v"><span id="f-crest">—</span><small>dB</small></div><div class="tip"><span class="en">How much more the peaks stand out after the compressor than before. Minus: it flattened them. Plus: the hits punch through more.</span><span class="ja">コンプの前と比べて、ピークがどれだけ目立つようになったか。マイナスはならされた、プラスはアタックが前に出たということです。</span></div></div>
-        </div>
-        <div class="group second">
-          <div class="fig" tabindex="0"><div class="n">GR PER HIT</div><div class="v"><span id="f-depth">—</span><small>dB</small></div><div class="tip"><span class="en">How much further the compressor turned down on each hit.</span><span class="ja">音の立ち上がりごとに、コンプがさらにどれだけ下げたか。</span></div></div>
-          <div class="fig" tabindex="0"><div class="n">GR AT PEAK</div><div class="v"><span id="f-shave">—</span><small>dB</small></div><div class="tip"><span class="en">How much it had already taken off when the hit peaked. Less than GR PER HIT: it was not yet at its deepest when the hit peaked.</span><span class="ja">音のピークの時点で、どれだけ下げ終えていたか。GR PER HIT より小さければ、ピークの時点ではまだ一番深いところまで下げていなかったということです。</span></div></div>
-        </div>
-      </div>
-      <div class="plots">
-        <canvas id="cv" role="img" aria-label="The gain reduction over the last four seconds, with the music before and after the compressor under it"></canvas>
-        <canvas id="hv" role="img" aria-label="The gain reduction of the last 8 hits, lined up where each one starts"></canvas>
-      </div>
-    </div>
-    <div class="gap"></div>
-    <div class="win cowin">
-      <div class="tbar dark"><i></i><i></i><i></i><span>Analog Compressor</span></div>
-      <div class="cobody">
-        <div class="cohead"><span class="t">ANALOG COMPRESSOR</span><span class="v">TOKYOMELTDOWN<i></i></span></div>
-        <div class="knobs">
-          <div class="knob" data-p="thr"></div>
-          <div class="knob" data-p="ratio"></div>
-          <div class="knob" data-p="att"></div>
-          <div class="knob" data-p="rel"></div>
-        </div>
-      </div>
-    </div>
-    <div class="say"><span class="k"><span class="en">A drawing of the plug-in and a demo compressor</span><span class="ja">プラグインとデモ用のコンプを描いたものです</span></span></div>
-  </div>
-
-  <figure class="shot">
-    <img src="img/shot-mirror.jpg" width="2200" height="1120" loading="lazy" decoding="async" alt="Comp Mirror after a compressor: the gain reduction, the music before and after it, and the last 8 hits">
-    <figcaption><span class="en">A screenshot of the plug-in.</span><span class="ja">実際の画面です。</span></figcaption>
-  </figure>
-</section>
-
-<section class="three">
-  <div>
-    <div class="k">01 · <span class="en">Measured</span><span class="ja">実測</span></div>
-    <h3><span class="en">See the gain reduction.</span><span class="ja">GR が見える。</span></h3>
-    <p><span class="en">The line comes from the sound, so any compressor shows up the same way, with a meter or without one.</span><span class="ja">音から測るので、メーターの有無を問わず、どのコンプも同じように見えます。</span></p>
-  </div>
-  <div>
-    <div class="k">02 · <span class="en">Hits</span><span class="ja">かかり方</span></div>
-    <h3><span class="en">See the hit.</span><span class="ja">コンプのかかり方が見える。</span></h3>
-    <p><span class="en">The last 8 hits, lined up where they start, their typical shape drawn thick: how fast it grabs, how far it goes, how it lets go.</span><span class="ja">直近 8回の音の立ち上がりをそろえて重ね、典型的な形を太線で描きます。どれだけ速くつかみ、どこまで下げ、どう戻すか。</span></p>
-  </div>
-  <div>
-    <div class="k">03 · <span class="en">Pass-through</span><span class="ja">素通し</span></div>
-    <h3><span class="en">Your sound, untouched.</span><span class="ja">音はそのまま。</span></h3>
-    <p><span class="en">It measures and passes the audio through as it came. No added latency.</span><span class="ja">測るだけで、音声はそのまま通ります。レイテンシも加えません。</span></p>
+    <a class="btn ghost big dl" href="https://github.com/tokyomeltdown/comp-mirror/releases/latest/download/CompMirror.pkg"><span class="paid">Try 14 days free</span><span class="free">Try it first</span></a>
   </div>
 </section>
 
-<section class="buy" id="buy">
-  <div>
-    <div class="k"><span class="en">AU, VST3 and AAX, one licence</span><span class="ja">AU・VST3・AAX、1つのライセンスで</span></div>
+<figure class="shot">
+  <img src="img/shot-mirror.jpg" width="2200" height="1120" decoding="async" alt="Comp Mirror after a compressor: about 9 dB of gain reduction on each hit, the level before and after it, and the last 8 hits">
+</figure>
+
+<div class="body">
+  <div class="about">
+    <h2>From the sound, not the meter</h2>
+    <p>Put one Comp Mirror before your compressor and one after. The gain reduction is measured from the sound, so every compressor shows up the same way, with a meter or without one.</p>
+
+    <h2>The typical hit</h2>
+    <p>The last 8 hits, lined up where they start, their typical shape drawn thick: how fast it grabs, how far it goes, how it lets go.</p>
+
+    <h2>Your sound stays yours</h2>
+    <p>The pair passes the audio through as it came, with no added latency. The only connection is licence activation.</p>
+  </div>
+
+  <aside class="box" id="buy">
+    <div class="k">AU, VST3 and AAX, one licence</div>
     <div class="price paid">$29</div>
-    <div class="price free"><s class="was">$29</s><span class="en">Free</span><span class="ja">無料</span></div>
-    <p class="until free"><span class="en">until December 8, then $29</span><span class="ja">12月8日まで。以降 $29</span></p>
-    <ul>
-      <li class="paid"><span class="en">One-time</span><span class="ja">買い切り</span></li>
-      <li><span class="en">5 Macs</span><span class="ja">5台まで</span></li>
-      <li><span class="en">No subscription</span><span class="ja">サブスクなし</span></li>
-      <li><span class="en">Free updates</span><span class="ja">無料アップデート</span></li>
-    </ul>
-  </div>
-  <div class="side">
-    <p class="free lead"><span class="en">Get your licence key free until December 8. It keeps working after that, updates included.</span><span class="ja">12月8日までは、ライセンスキーを無料で受け取れます。その後も使い続けられ、アップデートも無料です。</span></p>
-    <p><span class="en">Every feature, free for 14 days. No account.<br>When the trial ends, measuring stops and the sound keeps playing.</span><span class="ja">14日間、すべての機能を試せます。アカウントは要りません。<br>トライアルが終了すると測定は止まりますが、音はそのまま流れ続けます。</span></p>
-    <div class="cta" style="margin-top:0">
-      <a class="btn solid big paid" href="https://tokyomeltdown.gumroad.com/l/compmirror" target="_blank" rel="noopener"><span class="en">Buy — $29</span><span class="ja">購入する — $29</span></a>
-      <a class="btn solid big free" href="https://tokyomeltdown.gumroad.com/l/compmirror/COMPMIRROR" target="_blank" rel="noopener"><span class="en">Get it free</span><span class="ja">無料で入手する</span></a>
-      <a class="btn ghost big dl" href="https://github.com/tokyomeltdown/comp-mirror/releases/latest/download/CompMirror.pkg"><span class="en">Download the trial</span><span class="ja">トライアルをダウンロード</span></a>
-    </div>
-  </div>
-</section>
+    <div class="price free"><s class="was">$29</s>Free</div>
+    <p class="until free">until December 8, then $29</p>
+    <p class="terms"><span class="paid">One-time · </span><span>5 Macs</span> · <span>No subscription</span> · <span>Free updates</span></p>
+    <p class="lead free">Get your licence key free until December 8. It keeps working after that, updates included.</p>
+    <a class="btn solid big paid" href="https://tokyomeltdown.gumroad.com/l/compmirror" target="_blank" rel="noopener">Buy — $29</a>
+    <a class="btn solid big free" href="https://tokyomeltdown.gumroad.com/l/compmirror/COMPMIRROR" target="_blank" rel="noopener">Get it free</a>
+    <p class="trial">Every feature, free for 14 days. No account.</p>
+    <a class="btn ghost big dl" href="https://github.com/tokyomeltdown/comp-mirror/releases/latest/download/CompMirror.pkg">Download the trial</a>
+    <dl>
+      <div><dt>Version</dt><dd><span id="ver">1.1.0</span> · <a href="https://github.com/tokyomeltdown/comp-mirror/releases" target="_blank" rel="noopener">Release notes</a></dd></div>
+      <div><dt>Formats</dt><dd>AU · VST3 · AAX</dd></div>
+      <div><dt>System</dt><dd>macOS 12 or later<br>Apple silicon &amp; Intel<br>Signed &amp; notarized</dd></div>
+    </dl>
+    <p class="eula"><a href="eula/">Licence agreement</a></p>
+  </aside>
+</div>
 
-<section class="spec">
-  <div>
-    <div class="k"><span class="en">Formats</span><span class="ja">形式</span></div>
-    <div class="v">AU · VST3 · AAX</div>
-    <p><span class="en">In any DAW that hosts these.</span><span class="ja">これらの形式に対応した DAW で使えます。</span></p>
-  </div>
-  <div>
-    <div class="k"><span class="en">System</span><span class="ja">動作環境</span></div>
-    <div class="v">macOS 12+</div>
-    <p><span class="en">Apple silicon &amp; Intel. Signed and notarized.</span><span class="ja">Apple silicon・Intel。署名・公証済み。</span></p>
-  </div>
-  <div>
-    <div class="k"><span class="en">Setup</span><span class="ja">設定</span></div>
-    <div class="v"><span class="en">None</span><span class="ja">不要</span></div>
-    <p><span class="en">The pair finds each other on the track and lines the two sides up.</span><span class="ja">2つが同じトラックで互いを見つけ、前後のタイミングを合わせます。</span></p>
-  </div>
-  <div>
-    <div class="k"><span class="en">Privacy</span><span class="ja">プライバシー</span></div>
-    <div class="v"><span class="en">Offline</span><span class="ja">オフライン</span></div>
-    <p><span class="en">Audio is never stored or sent. The only connection is licence activation.</span><span class="ja">音は保存も送信もしません。通信はライセンス認証だけです。</span></p>
-  </div>
-</section>
-
-<p class="more"><a href="https://tokyomeltdown.github.io/" target="_blank" rel="noopener"><span class="en">See more tools →</span><span class="ja">ほかのツールを見る →</span></a></p>
+<p class="more"><a href="https://tokyomeltdown.github.io/" target="_blank" rel="noopener">See more tools →</a></p>
 
 </main>
 
 <footer>
  <div class="wrap">
   <div class="links">
-    <a href="eula/"><span class="en">Licence</span><span class="ja">使用許諾</span></a>
-    <a href="mailto:tokyomeltdown.ai@gmail.com?subject=Comp%20Mirror%20support"><span class="en">Support</span><span class="ja">サポート</span></a>
+    <a href="eula/">Licence</a>
+    <a href="mailto:tokyomeltdown.ai@gmail.com?subject=Comp%20Mirror%20support">Support</a>
     <a href="https://tokyomeltdown.gumroad.com/l/compmirror" target="_blank" rel="noopener">Gumroad</a>
     <a href="https://tokyomeltdown.github.io" target="_blank" rel="noopener">tokyomeltdown</a>
     <a href="https://x.com/tokyomeltdownJP" target="_blank" rel="noopener" aria-label="X (@tokyomeltdownJP)"><svg viewBox="0 0 24 24" style="width:14px;height:14px;vertical-align:-2px;fill:currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
   </div>
-  <p>© 2026 tokyomeltdown · <span class="en">Payments handled by Gumroad. VST is a registered trademark of Steinberg Media Technologies GmbH. Apple, Mac, macOS and Audio Units are trademarks of Apple Inc. AAX is a trademark of Avid Technology, Inc.</span><span class="ja">決済は Gumroad が処理します。VST は Steinberg Media Technologies GmbH の登録商標です。Apple、Mac、macOS、Audio Units は Apple Inc. の商標です。AAX は Avid Technology, Inc. の商標です。</span></p>
+  <p>© 2026 tokyomeltdown · Payments handled by Gumroad. VST is a registered trademark of Steinberg Media Technologies GmbH. Apple, Mac, macOS and Audio Units are trademarks of Apple Inc. AAX is a trademark of Avid Technology, Inc.</p>
  </div>
 </footer>
 
 <script>
 (function(){
   "use strict";
-  var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ------------------------------------------------ language */
-  function setLang(l){
-    document.body.className = 'lang-' + l;
-    document.documentElement.lang = l;
-    ['en','ja'].forEach(function(x){
-      var b = document.getElementById('btn-' + x);
-      b.classList.toggle('on', x === l); b.setAttribute('aria-pressed', String(x === l));
-    });
-    try { localStorage.setItem('compmirror-lang', l); } catch(e) {}
-  }
-  document.getElementById('btn-en').onclick = function(){ setLang('en'); };
-  document.getElementById('btn-ja').onclick = function(){ setLang('ja'); };
-  var saved = null;
-  try { saved = localStorage.getItem('compmirror-lang'); } catch(e) {}
-  setLang(saved || ((navigator.language || '').indexOf('ja') === 0 ? 'ja' : 'en'));
 
   /* ------------------------------------------------ the trial download */
   // The browser's own confirmation before the package downloads. The version and size are written here by hand:
-  // change them with each release (Finder's size, in decimal megabytes).
+  // change them with each release (Finder's size, in decimal megabytes). The version also fills the purchase box.
   var DL = { version: '1.1.0', size: 9 };
+  document.getElementById('ver').textContent = DL.version;
   document.querySelectorAll('a.dl').forEach(function(a){
     a.addEventListener('click', function(e){
-      var ja = document.body.classList.contains('lang-ja');
-      var msg = ja
-        ? 'CompMirror.pkg（Comp Mirror ' + DL.version + '・約 ' + DL.size + ' MB）をダウンロードしますか？'
-        : 'Download CompMirror.pkg (Comp Mirror ' + DL.version + ', about ' + DL.size + ' MB)?';
+      var msg = 'Download CompMirror.pkg (Comp Mirror ' + DL.version + ', about ' + DL.size + ' MB)?';
       if (!window.confirm(msg)) e.preventDefault();
     });
   });
-
-  /* ------------------------------------------------ the music: a drawn level, one column per 2 ms */
-  var COL = 0.002, RATE = 1 / COL, BEAT = 0.5;           // 120 bpm; the plug-in's column is 2 ms too
-  var LOOP = Math.round(32 * BEAT / COL);                // eight bars of 4/4
-  var level = new Float32Array(LOOP), onset = new Uint8Array(LOOP);
-  function noise(i){ var x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); }
-  (function(){
-    // Power added up: a hit is an attack of 2 ms and a decay.
-    var power = new Float32Array(LOOP), seed = 1;
-    function vary(){ seed += 1; return noise(seed * 7.13) - .5; }
-    function hit(beat, db, decay, mark){
-      var at = Math.round(beat * BEAT / COL), a = Math.pow(10, db / 10);
-      if (mark) onset[at % LOOP] = 1;
-      for (var n = 0; n < 1.2 / COL; n++){
-        var t = n * COL, env = t < .002 ? t / .002 : Math.exp(-(t - .002) / decay);
-        power[(at + n) % LOOP] += a * env * env;
-      }
-    }
-    var i, bars = LOOP * COL / (4 * BEAT);
-    for (var b = 0; b < bars; b++){
-      var o = b * 4;
-      // No two hits alike, and the bars not all the same.
-      hit(o + 0,    -6 + 2 * vary(),   .11 + .03 * vary(), true);
-      hit(o + 1,    -8 + 2.4 * vary(), .09 + .03 * vary(), true);
-      hit(o + 2,    -7 + 2 * vary(),   .11 + .03 * vary(), true);
-      hit(o + 3,    -8 + 2.4 * vary(), .09 + .03 * vary(), true);
-      if (b % 4 === 1) hit(o + 2.5,  -10 + 3 * vary(), .08, true);
-      if (b % 4 === 2) hit(o + 1.75, -13 + 3 * vary(), .07, true);
-      if (b % 4 === 3){ hit(o + 3.5, -11 + 3 * vary(), .07, true); hit(o + 3.75, -12 + 3 * vary(), .06, true); }
-      for (var e = 0; e < 8; e++) hit(o + e / 2 + .25, -24 + 4 * vary(), .03, false);
-    }
-    // A bed under the hits, moving slowly, and its chords changing by the bar.
-    for (i = 0; i < LOOP; i++){
-      var bar = Math.floor(i * COL / (4 * BEAT));
-      var bed = -21 + 3 * (noise(bar + 40) - .5) * 2 + 2 * Math.sin(2 * Math.PI * i / LOOP * 5) + 1.2 * Math.sin(2 * Math.PI * i / LOOP * 13);
-      level[i] = 10 * Math.log10(power[i] + Math.pow(10, bed / 10)) + (noise(i) - .5) * 1.4;
-    }
-  })();
-
-  /* ------------------------------------------------ the stand-in compressor, on that level */
-  var S = { thr: -24, ratio: 4, att: 10, rel: 120 };
-  var DEF = { thr: -24, ratio: 4, att: 10, rel: 120 };
-  var pos = 0, gain = 0, clock = 0;
-  var VIEW = Math.round(4 / COL);                        // the last four seconds on screen
-  var R_gain = new Float32Array(VIEW), R_before = new Float32Array(VIEW), R_after = new Float32Array(VIEW), head = 0;
-
-  // As HitAnalyser and HitShapes: from 10 ms before the onset to 400 ms, each
-  // hit ending at the next onset; depth in 300 ms, the shave at the input's
-  // peak in the first 20 ms, and nothing under 1 dB counts as a hit.
-  var PRE = 5, HIT_COLS = PRE + 200, DEPTH_COLS = 150, SHAVE_COLS = 10, MIN_DEPTH = 1;
-  var SLOTS = 8, LAST = 8;
-  var hits = [], active = null, past = new Float32Array(PRE), pastAt = 0;
-
-  function finishHit(){
-    if (!active) return;
-    var h = active, i; active = null;
-    if (h.n < PRE + 10) return;
-    var deepest = 0, peak = -999, at = PRE, top = -999;
-    for (i = PRE; i < Math.min(h.n, PRE + DEPTH_COLS); i++) if (h.shape[i] < deepest) deepest = h.shape[i];
-    if (-deepest < MIN_DEPTH) return;
-    for (i = PRE; i < Math.min(h.n, PRE + SHAVE_COLS); i++) if (h.lvl[i] > peak){ peak = h.lvl[i]; at = i; }
-    for (i = 0; i < h.n; i++) if (h.lvl[i] > top) top = h.lvl[i];
-    for (i = 0; i < h.n; i++) h.lvl[i] -= top;           // relative to its loudest
-    h.depth = -deepest; h.shave = -h.shape[at];
-    // Smoothed as the panel smooths them: less in the first 20 ms.
-    var out = new Float32Array(HIT_COLS).fill(NaN);
-    for (i = 0; i < h.n; i++){
-      var half = i < PRE + 10 ? 1 : 2, sum = 0, c = 0;
-      for (var q = Math.max(0, i - half); q <= Math.min(h.n - 1, i + half); q++){ sum += h.shape[q]; c++; }
-      out[i] = sum / c;
-    }
-    h.shape = out;
-    hits.push(h); if (hits.length > SLOTS) hits.shift();
-  }
-
-  function step(){
-    pos = (pos + 1) % LOOP;
-    clock += COL;
-    var L = level[pos], over = Math.max(0, L - S.thr), target = -over * (1 - 1 / S.ratio);
-    var tc = target < gain ? S.att : S.rel, a = Math.exp(-COL * 1000 / tc);
-    if (onset[pos]){
-      finishHit();
-      var g0 = gain, shape = new Float32Array(HIT_COLS).fill(NaN), lvl = new Float32Array(HIT_COLS).fill(NaN);
-      for (var k = 0; k < PRE; k++){
-        var c = (pastAt + k) % PRE;
-        shape[k] = past[c] - g0;
-        lvl[k] = R_before[(head - PRE + k + VIEW) % VIEW];
-      }
-      active = { g0: g0, n: PRE, shape: shape, lvl: lvl };
-    }
-    gain = a * gain + (1 - a) * target;
-    past[pastAt] = gain; pastAt = (pastAt + 1) % PRE;
-    if (active){
-      active.shape[active.n] = gain - active.g0; active.lvl[active.n] = L; active.n++;
-      if (active.n >= HIT_COLS) finishHit();
-    }
-    R_gain[head] = gain; R_before[head] = L; R_after[head] = L + gain;
-    head = (head + 1) % VIEW;
-  }
-
-  /* ------------------------------------------------ the four figures */
-  function median(a){ var b = a.slice().sort(function(x, y){ return x - y; }), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; }
-  function spread(a, m){ return 1.4826 * median(a.map(function(v){ return Math.abs(v - m); })); }
-  function crest(R){
-    var p = -999, s = 0;
-    for (var i = 0; i < VIEW; i++){ if (R[i] > p) p = R[i]; s += Math.pow(10, R[i] / 10); }
-    return p - 10 * Math.log10(s / VIEW);
-  }
-  var MINUS = '−';
-  function fmt1(v, sign){
-    var s = Math.abs(v).toFixed(1);
-    if (s === '0.0') return (sign ? '+' : '') + '0.0';
-    return (v < 0 ? MINUS : sign ? '+' : '') + s;
-  }
-  var E = { avg: document.getElementById('f-avg'), crest: document.getElementById('f-crest'), depth: document.getElementById('f-depth'), shave: document.getElementById('f-shave') };
-  function pm(el, a){
-    var m = median(a), sp = spread(a, m);
-    el.textContent = fmt1(m);
-    el.parentNode.querySelector('small').textContent = 'dB  ±' + sp.toFixed(1);
-  }
-  function figures(){
-    var sum = 0;
-    for (var i = 0; i < VIEW; i++) sum += -R_gain[i];
-    E.avg.textContent = fmt1(sum / VIEW);
-    E.crest.textContent = fmt1(crest(R_after) - crest(R_before), true);
-    var last = hits.slice(-LAST);
-    if (last.length){
-      pm(E.depth, last.map(function(h){ return h.depth; }));
-      pm(E.shave, last.map(function(h){ return h.shave; }));
-    }
-  }
-
-  /* ------------------------------------------------ the two plots */
-  // From the window's layout at 1100 x 560: the plot runs from 66 down, 0 dB
-  // at 92, the reduction's band to 338.4, the waveforms from 346.4 to 540.
-  var TOP = 26 / 494, SPLIT = 272.4 / 494, FLOOR = 474 / 494;
-  var C = { zero:'rgba(124,132,142,', grid:'rgba(154,160,168,', sub:'#878e96', curve:'#2b3238', cut:'47,144,136', before:'185,190,196', after:'92,99,107', back:'#e9eaec' };
-  var cv = document.getElementById('cv'), hv = document.getElementById('hv');
-  var cx = cv.getContext('2d'), hx = hv.getContext('2d');
-  var CW = 0, CH = 0, HW = 0, HH = 0, DPR = 1, floorDb = 12, shownFloor = 12, neededAt = 0;
-  // The typical hit's own floor (GainScale::PanelFloor): its steps, the time
-  // each was last needed, held 10 s.
-  var PANEL = [6, 9, 12, 18, 24, 30, 36, 48, 60], panelAt = PANEL.map(function(){ return -1e9; }), panelFloor = 6, shownPanel = 6;
-
-  function resize(){
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    var r = cv.getBoundingClientRect(), q = hv.getBoundingClientRect();
-    CW = r.width; CH = r.height; HW = q.width; HH = q.height;
-    cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
-    hv.width = Math.round(HW * DPR); hv.height = Math.round(HH * DPR);
-    cx.setTransform(DPR, 0, 0, DPR, 0, 0); hx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  }
-  var FONT = '-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif';
-  function title(g, s, x, right){
-    g.font = '700 10px ' + FONT; g.fillStyle = C.sub; g.textAlign = right ? 'right' : 'left'; g.textBaseline = 'middle';
-    g.fillText(s, x, 15);
-  }
-  // The small words after a title, as the plug-in draws them.
-  function suffix(g, s, x, after){
-    g.font = '700 10px ' + FONT; var w = g.measureText(after).width;
-    g.font = '10px ' + FONT; g.fillStyle = C.sub; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillText(s, x + w + 5, 15);
-    return x + w + 5 + g.measureText(s).width;
-  }
-  function topY(H){ return Math.max(TOP * H, 26); }
-  function floorY(H){ return Math.min(FLOOR * H, H - 20); }
-  function splitY(H){ return SPLIT * H; }
-  function zoomOf(W, w){ return Math.min(1, W / w); }
-  function dbPx(H, s, floor){ return (splitY(H) - topY(H) - 10 * s) / (floor || shownFloor); }
-
-  /** The dB lines, to the end of the plot, the figures past it. */
-  function scale(g, H, s, left, right, floor){
-    floor = floor || shownFloor;
-    var ppdb = dbPx(H, s, floor), top = topY(H), stepDb = floor > 36.5 ? 12 : floor > 12.5 ? 6 : 3;
-    g.font = '11px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle';
-    for (var d = 0; d <= floor + .01; d += stepDb){
-      var y = top + d * ppdb;
-      g.fillStyle = d === 0 ? C.zero + '.8)' : C.grid + '.3)';
-      g.fillRect(left, y, right - left, d === 0 ? 1 : Math.max(.7, .7 * s));
-      g.fillStyle = C.sub;
-      g.fillText(d === 0 ? '0' : MINUS + d, right + 4, y + .5);
-    }
-  }
-
-  // Gaussian, 1.75 columns either side, centred: as the plug-in's line.
-  var GAUSS = [], REACH = 5;
-  (function(){ for (var k = 0; k <= REACH; k++) GAUSS.push(Math.exp(-.5 * (k / 1.75) * (k / 1.75))); })();
-  var evenGain = new Float32Array(VIEW);
-  function evenOut(){
-    for (var i = 0; i < VIEW; i++){
-      var sum = 0, total = 0;
-      for (var k = -REACH; k <= REACH; k++){
-        var j = i + k;
-        if (j < 0 || j >= VIEW) continue;
-        var w = GAUSS[Math.abs(k)];
-        sum += w * R_gain[(head + j) % VIEW]; total += w;
-      }
-      evenGain[i] = sum / total;
-    }
-  }
-
-  function drawScroll(){
-    var g = cx, W = CW, H = CH, s = zoomOf(W, 820), right = W - 40 * Math.max(s, .75);
-    g.clearRect(0, 0, W, H);
-    evenOut();
-
-    // Columns to pixels.
-    var px = Math.max(2, Math.floor(right)), perPx = VIEW / px, k, i, c;
-    var gl = new Float32Array(px), be = new Float32Array(px), af = new Float32Array(px);
-    for (k = 0; k < px; k++){
-      var from = Math.floor(k * perPx), to = Math.max(from + 1, Math.floor((k + 1) * perPx));
-      var sumG = 0, maxB = -999, maxA = -999;
-      for (i = from; i < to; i++){
-        c = (head + i) % VIEW;
-        sumG += evenGain[i];
-        if (R_before[c] > maxB) maxB = R_before[c];
-        if (R_after[c] > maxA) maxA = R_after[c];
-      }
-      gl[k] = sumG / (to - from); be[k] = maxB; af[k] = maxA;
-    }
-    function smooth3(v){
-      var o = new Float32Array(px);
-      for (var n = 0; n < px; n++){
-        var sum = 0, cnt = 0;
-        for (var j = Math.max(0, n - 1); j <= Math.min(px - 1, n + 1); j++){ sum += v[j]; cnt++; }
-        o[n] = sum / cnt;
-      }
-      return o;
-    }
-    be = smooth3(be); af = smooth3(af);
-
-    // The reduction: its fill from 0 dB, the line on it.
-    var top = topY(H), ppdb = dbPx(H, s), band = splitY(H);
-    function Y(db){ return top - Math.min(0, db) * ppdb; }
-    g.save(); g.beginPath(); g.rect(0, top - 4, right, band - top + 4); g.clip();
-    g.beginPath(); g.moveTo(0, top);
-    for (k = 0; k < px; k++) g.lineTo(k, Y(gl[k]));
-    g.lineTo(px - 1, top); g.closePath();
-    var fill = g.createLinearGradient(0, top, 0, band);
-    fill.addColorStop(0, 'rgba(' + C.cut + ',.10)'); fill.addColorStop(1, 'rgba(' + C.cut + ',.40)');
-    g.fillStyle = fill; g.fill();
-    g.beginPath();
-    for (k = 0; k < px; k++){ var y = Y(gl[k]); k ? g.lineTo(k, y) : g.moveTo(k, y); }
-    g.strokeStyle = C.curve; g.lineWidth = Math.max(1.8, 2.4 * s); g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
-    g.restore();
-
-    // The grid over the fill, as the labels and lines read in the window.
-    scale(g, H, s, 0, right);
-    title(g, 'GAIN REDUCTION', 18 * s);
-    suffix(g, '\u00b7 last 4 seconds', 18 * s, 'GAIN REDUCTION');
-
-    // The music under it, full scale at the top and 48 dB below at the bottom.
-    var wTop = band + 8 * s, wBottom = floorY(H), range = 48;
-    function waveY(db){ return wBottom - Math.min(1, Math.max(0, (db + range) / range)) * (wBottom - wTop); }
-    g.beginPath();
-    for (k = 0; k < px; k++) g.lineTo(k, waveY(be[k]));
-    for (k = px - 1; k >= 0; k--) g.lineTo(k, waveY(af[k]));
-    g.closePath(); g.fillStyle = 'rgba(' + C.cut + ',.30)'; g.fill();
-    g.beginPath(); g.moveTo(0, wBottom);
-    for (k = 0; k < px; k++) g.lineTo(k, waveY(af[k]));
-    g.lineTo(px - 1, wBottom); g.closePath();
-    var w = g.createLinearGradient(0, wTop, 0, wBottom);
-    w.addColorStop(0, 'rgba(' + C.after + ',.20)'); w.addColorStop(1, 'rgba(' + C.after + ',.04)');
-    g.fillStyle = w; g.fill();
-    var lane = (wBottom - wTop) / 190;
-    g.beginPath();
-    for (k = 0; k < px; k++){ var yb = waveY(be[k]); k ? g.lineTo(k, yb) : g.moveTo(k, yb); }
-    g.strokeStyle = 'rgba(' + C.cut + ',.55)'; g.lineWidth = .9 * lane; g.stroke();
-    g.beginPath();
-    for (k = 0; k < px; k++){ var ya = waveY(af[k]); k ? g.lineTo(k, ya) : g.moveTo(k, ya); }
-    g.strokeStyle = 'rgba(' + C.after + ',.60)'; g.lineWidth = 1.2 * lane; g.stroke();
-  }
-
-  function medianHigh(a){ var b = a.slice().sort(function(x, y){ return x - y; }); return b[b.length >> 1]; }
-
-  function drawHits(){
-    var g = hx, W = HW, H = HH, s = zoomOf(W, 280), n, p;
-    g.clearRect(0, 0, W, H);
-    // A gap between the two pictures, in the window's own colour.
-    g.fillStyle = C.back; g.fillRect(0, 0, 3, H);
-
-    var x0 = 18 * Math.max(s, .75), x1 = W - 36 * Math.max(s, .75), top = topY(H), band = splitY(H), bottom = floorY(H);
-    var ppdb = dbPx(H, s, shownPanel), levelTop = band + 8 * s;
-    // Two parts: the 10 ms before the onset and the first 50 ms on the left
-    // half, the rest to 400 ms on the right.
-    function xOf(t){
-      var half = .5 * (x1 - x0);
-      return t <= 50 ? x0 + (t + 10) / 60 * half : x0 + half + (t - 50) / 350 * half;
-    }
-    function tOf(col){ return (col - PRE) * COL * 1000; }
-
-    title(g, 'TYPICAL HIT', x0);
-    var said = suffix(g, '\u00b7 last ' + SLOTS, x0, 'TYPICAL HIT');
-    // Only where it fits: the demo's panel is narrower than the plug-in's.
-    g.font = '10px ' + FONT; g.textAlign = 'right';
-    if (x1 - g.measureText('0 = just before the hit').width > said + 8) g.fillText('0 = just before the hit', x1, 15);
-
-    n = hits.length;
-    if (!n){
-      g.font = '11px ' + FONT; g.textAlign = 'center'; g.fillText('waiting for hits', W / 2, H / 2);
-      return;
-    }
-
-    // The median, only while two thirds of the hits are still in.
-    var medShape = new Float32Array(HIT_COLS).fill(NaN), medLevel = new Float32Array(HIT_COLS).fill(NaN);
-    var ended = false, firstGone = NaN, lastShown = NaN;
-    for (p = 0; p < HIT_COLS; p++){
-      var vs = [], ls = [];
-      hits.forEach(function(h){
-        if (!isNaN(h.shape[p])) vs.push(h.shape[p]);
-        if (!isNaN(h.lvl[p])) ls.push(h.lvl[p]);
-      });
-      var t = tOf(p);
-      ended = ended || (t > 0 && vs.length * 3 < n * 2);
-      if (t > 0 && vs.length < n && isNaN(firstGone)) firstGone = t;
-      if (!ended && vs.length){ medShape[p] = median(vs); lastShown = t; }
-      if (ls.length) medLevel[p] = medianHigh(ls);
-    }
-
-    // The input's level, faint, from the bottom: -30 dB to its loudest.
-    g.beginPath();
-    var opened = false, lastX = 0;
-    for (p = 0; p < HIT_COLS; p++){
-      if (isNaN(medLevel[p])) continue;
-      var lx = xOf(tOf(p)), ly = bottom - Math.min(1, Math.max(0, (30 + medLevel[p]) / 30)) * (bottom - levelTop);
-      if (!opened){ g.moveTo(lx, bottom); opened = true; }
-      g.lineTo(lx, ly); lastX = lx;
-    }
-    if (opened){ g.lineTo(lastX, bottom); g.closePath(); g.fillStyle = 'rgba(' + C.before + ',.35)'; g.fill(); }
-
-    // The onset, 10 / 50 / 100 / 200 / 400 ms; no label on 100.
-    g.font = '10px ' + FONT; g.textBaseline = 'top';
-    [0, 10, 50, 100, 200, 400].forEach(function(ms){
-      var x = xOf(ms);
-      g.fillStyle = ms ? C.grid + '.25)' : C.zero + '.6)';
-      g.fillRect(x, top, ms ? Math.max(.7, .7 * s) : 1, bottom - top);
-      if (ms === 100) return;
-      g.fillStyle = C.sub;
-      if (ms === 400){ g.textAlign = 'right'; g.fillText('400 ms', x, bottom + 5); }
-      else { g.textAlign = 'center'; g.fillText(String(ms), x, bottom + 5); }
-    });
-    scale(g, H, s, x0, x1, shownPanel);
-
-    // Never above 0 dB: where a hit lands on a release still coming back,
-    // the plug-in holds the line at 0 too.
-    function curve(v){
-      var started = false, was = -1, sum = 0, cnt = 0;
-      g.beginPath();
-      function flush(){
-        if (!cnt) return;
-        var y = top - Math.min(0, sum / cnt) * ppdb;
-        if (started) g.lineTo(was, y); else { g.moveTo(was, y); started = true; }
-        sum = 0; cnt = 0;
-      }
-      for (var q = 0; q < HIT_COLS; q++){
-        if (isNaN(v[q])) { flush(); started = false; continue; }
-        var x = Math.round(xOf(tOf(q)));
-        if (x !== was) flush();
-        was = x; sum += Math.min(1, v[q]); cnt++;
-      }
-      flush();
-    }
-    g.save(); g.beginPath(); g.rect(x0, top - 2, x1 - x0, band - top + 2); g.clip();
-    g.lineJoin = 'round'; g.lineCap = 'round';
-    g.strokeStyle = 'rgba(' + C.cut + ',.35)'; g.lineWidth = Math.max(.9, s);
-    hits.forEach(function(h){ curve(h.shape); g.stroke(); });
-
-    // The typical shape fades out over its end, from where the first hit
-    // drops out, over 16 to 60 pixels.
-    var end = xOf(lastShown), from = isNaN(firstGone) ? end : xOf(firstGone);
-    from = Math.max(end - 60 * s, Math.min(end - 16 * s, from));
-    var fade = g.createLinearGradient(from, 0, end, 0);
-    fade.addColorStop(0, 'rgba(43,50,56,1)'); fade.addColorStop(1, 'rgba(43,50,56,0)');
-    curve(medShape); g.strokeStyle = fade; g.lineWidth = Math.max(1.8, 2.2 * s); g.stroke();
-    g.restore();
-
-    // GR PER HIT and GR AT PEAK at the scale's edge, not joined.
-    var last = hits.slice(-LAST), mh = 2.4 * Math.max(s, .75);
-    if (last.length){
-      [[median(last.map(function(h){ return h.depth; })), C.curve], [median(last.map(function(h){ return h.shave; })), 'rgb(' + C.cut + ')']].forEach(function(m){
-        if (!(m[0] >= -.5 * mh / ppdb) || m[0] > shownPanel) return;
-        g.fillStyle = m[1]; g.fillRect(x1 - 7 * Math.max(s, .75), top + m[0] * ppdb - .5 * mh, 7 * Math.max(s, .75), mh);
-      });
-    }
-  }
-
-  function updateFloor(dt){
-    var deepest = 0, i;
-    for (i = 0; i < VIEW; i++) if (R_gain[i] < deepest) deepest = R_gain[i];
-    // 12 dB deeper at once when the line passes the floor by a dB; back
-    // only after 30 seconds in which nothing needed it.
-    var want = 12; while (-deepest > want + 1 && want < 60) want += 12;
-    if (want >= floorDb){ floorDb = want; neededAt = clock; }
-    else if (clock - neededAt > 30){ floorDb = want; neededAt = clock; }
-    shownFloor += (floorDb - shownFloor) * (1 - Math.exp(-dt / .25));
-    if (Math.abs(floorDb - shownFloor) < .05) shownFloor = floorDb;
-
-    // The typical hit's: every thin line it draws and the two marks, a third
-    // of the step into a floor as room (1 dB into the first), held 10 s.
-    if (!hits.length){ panelAt = PANEL.map(function(){ return -1e9; }); panelFloor = shownPanel = PANEL[0]; return; }
-    var lowest = 0, last = hits.slice(-LAST);
-    hits.forEach(function(h){ for (var q = 0; q < HIT_COLS; q++) if (h.shape[q] < lowest) lowest = h.shape[q]; });
-    lowest = Math.min(lowest, -median(last.map(function(h){ return h.depth; })), -median(last.map(function(h){ return h.shave; })));
-    var k = PANEL.length - 1;
-    for (i = 0; i < PANEL.length - 1; i++){
-      var room = i ? (PANEL[i] - PANEL[i - 1]) / 3 : 1;
-      if (-lowest <= PANEL[i] - room){ k = i; break; }
-    }
-    panelAt[k] = clock;
-    panelFloor = PANEL[0];
-    for (i = PANEL.length - 1; i > 0; i--) if (clock - panelAt[i] <= 10){ panelFloor = PANEL[i]; break; }
-    shownPanel += (panelFloor - shownPanel) * (1 - Math.exp(-dt / .25));
-    if (Math.abs(panelFloor - shownPanel) < .05) shownPanel = panelFloor;
-  }
-
-  function draw(){ drawScroll(); drawHits(); }
-
-  /* ------------------------------------------------ knobs */
-  var KN = {
-    thr:   { name:'THRESHOLD', min:-40, max:0, log:false, marks:[MINUS+'40',MINUS+'30',MINUS+'20',MINUS+'10','0'], unit:' dB' },
-    ratio: { name:'RATIO',     min:1,   max:20, log:true,  marks:['1','2','4.5','9.5','20'], unit:' : 1' },
-    att:   { name:'ATTACK',    min:.1,  max:100, log:true, marks:['0.1','0.6','3','18','100'], unit:' ms' },
-    rel:   { name:'RELEASE',   min:10,  max:1000, log:true, marks:['10','30','100','300','1k'], unit:' ms' }
-  };
-  function toT(p, v){ var d = KN[p]; return d.log ? Math.log(v / d.min) / Math.log(d.max / d.min) : (v - d.min) / (d.max - d.min); }
-  function fromT(p, t){ var d = KN[p]; t = Math.max(0, Math.min(1, t)); return d.log ? d.min * Math.pow(d.max / d.min, t) : d.min + t * (d.max - d.min); }
-  function fmtKnob(p, v){
-    var d = KN[p], n = Math.abs(v);
-    var s = p === 'thr' ? n.toFixed(1) : n >= 100 ? Math.round(n).toString() : n >= 10 ? n.toFixed(1) : n.toFixed(p === 'att' && n < 1 ? 2 : 1);
-    return (v < 0 ? MINUS : '') + s + d.unit;
-  }
-  var SVGNS = 'http://www.w3.org/2000/svg';
-  function el(n, a, p){ var e = document.createElementNS(SVGNS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
-  var ANG0 = -135, SWEEP = 270, CX = 56, CY = 50, R = 27;
-  document.querySelectorAll('.knob').forEach(function(box){
-    var p = box.getAttribute('data-p'), d = KN[p];
-    var svg = el('svg', { viewBox:'0 0 112 104', role:'slider', tabindex:'0', 'aria-label': d.name.charAt(0) + d.name.slice(1).toLowerCase() });
-    box.appendChild(svg);
-    var defs = el('defs', {}, svg);
-    var gid = 'g' + p, lg = el('radialGradient', { id: gid, cx:'40%', cy:'32%', r:'75%' }, defs);
-    el('stop', { offset:'0', 'stop-color':'#f4f5f6' }, lg); el('stop', { offset:'.6', 'stop-color':'#c3c6ca' }, lg); el('stop', { offset:'1', 'stop-color':'#8d9196' }, lg);
-    for (var m = 0; m <= 24; m++){
-      var a = (ANG0 + SWEEP * m / 24) * Math.PI / 180, major = m % 6 === 0, r1 = R + 9, r2 = R + (major ? 15 : 12);
-      el('line', { x1: CX + Math.sin(a) * r1, y1: CY - Math.cos(a) * r1, x2: CX + Math.sin(a) * r2, y2: CY - Math.cos(a) * r2,
-                   stroke: major ? '#d7dadd' : '#6f757c', 'stroke-width': major ? 1.6 : 1, 'stroke-linecap':'round' }, svg);
-    }
-    d.marks.forEach(function(txt, k){
-      var a = (ANG0 + SWEEP * k / 4) * Math.PI / 180, rr = R + 26;
-      var t = el('text', { x: CX + Math.sin(a) * rr, y: CY - Math.cos(a) * rr + 3.5, 'text-anchor':'middle', fill:'#c9cdd1', 'font-size':'9', 'font-family':'-apple-system,sans-serif' }, svg);
-      t.textContent = txt;
-    });
-    el('circle', { cx: CX, cy: CY + 1.5, r: R + 4, fill:'rgba(0,0,0,.35)' }, svg);
-    el('circle', { cx: CX, cy: CY, r: R + 3, fill:'#9a9ea3' }, svg);
-    el('circle', { class:'cap', cx: CX, cy: CY, r: R, fill:'url(#' + gid + ')', stroke:'rgba(0,0,0,.25)', 'stroke-width':'1' }, svg);
-    var ptr = el('line', { x1: CX, y1: CY, x2: CX, y2: CY - R + 3, stroke:'#f0a04b', 'stroke-width':'2.6', 'stroke-linecap':'round' }, svg);
-    var name = document.createElement('div'); name.className = 'name'; name.textContent = d.name; box.appendChild(name);
-    var val = document.createElement('div'); val.className = 'val'; box.appendChild(val);
-    function show_(){
-      var t = toT(p, S[p]); ptr.setAttribute('transform', 'rotate(' + (ANG0 + SWEEP * t) + ' ' + CX + ' ' + CY + ')');
-      svg.setAttribute('aria-valuetext', fmtKnob(p, S[p])); svg.setAttribute('aria-valuenow', String(Math.round(S[p] * 100) / 100));
-      svg.setAttribute('aria-valuemin', String(d.min)); svg.setAttribute('aria-valuemax', String(d.max));
-      val.textContent = fmtKnob(p, S[p]);
-    }
-    function set(v){ S[p] = v; show_(); if (REDUCED) settle(); }
-    var y0 = 0, t0 = 0, dragging = false, hideT = 0;
-    function show(){ clearTimeout(hideT); box.classList.add('active'); }
-    function hideSoon(){ clearTimeout(hideT); hideT = setTimeout(function(){ box.classList.remove('active'); }, 700); }
-    svg.addEventListener('pointerdown', function(e){ dragging = true; y0 = e.clientY; t0 = toT(p, S[p]); svg.setPointerCapture(e.pointerId); show(); e.preventDefault(); });
-    svg.addEventListener('pointermove', function(e){ if (!dragging) return; set(fromT(p, t0 + (y0 - e.clientY) / (e.shiftKey ? 600 : 180))); });
-    function end(){ if (dragging){ dragging = false; hideSoon(); } }
-    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
-    svg.addEventListener('dblclick', function(){ set(DEF[p]); show(); hideSoon(); });
-    svg.addEventListener('keydown', function(e){
-      var s = e.shiftKey ? 1 / 240 : 1 / 48, t = toT(p, S[p]);
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') t += s; else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') t -= s;
-      else if (e.key === 'Home') t = toT(p, DEF[p]); else return;
-      e.preventDefault(); set(fromT(p, t)); show(); hideSoon();
-    });
-    show_();
-  });
-
-  /* ------------------------------------------------ running */
-  // With motion off, the picture is worked out afresh and left standing.
-  function settle(){
-    for (var i = 0; i < 6 / COL; i++) step();
-    updateFloor(10); figures(); draw();
-  }
-  var running = false, visible = true, last = 0, carry = 0, sinceFig = 1;
-  function frame(now){
-    if (!running) return;
-    var dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-    carry += dt * RATE;
-    while (carry >= 1){ step(); carry -= 1; }
-    updateFloor(dt);
-    sinceFig += dt;
-    if (sinceFig > .25){ figures(); sinceFig = 0; }
-    draw();
-    requestAnimationFrame(frame);
-  }
-  function start(){ if (running || !visible || REDUCED) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
-  function stop(){ running = false; }
-  new IntersectionObserver(function(es){ visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(cv);
-  document.addEventListener('visibilitychange', function(){ document.hidden ? stop() : start(); });
-  window.addEventListener('resize', function(){ resize(); draw(); });
-
-  resize();
-  settle();
-  start();
 })();
 </script>
 </body>

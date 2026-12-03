@@ -1,7 +1,5 @@
 # Comp Mirror
 
-**Compression, understood.**
-
 Put one Comp Mirror before your compressor and one after it, and you'll see what it really does to every hit, measured from the sound.
 
 → **[Download the free trial](https://github.com/tokyomeltdown/comp-mirror/releases/latest/download/CompMirror.pkg)** — 14 days, every feature, no account
