@@ -183,7 +183,7 @@ footer a:hover{color:var(--ink)}
     <p class="trial">Every feature, free for 14 days. No account.</p>
     <a class="btn ghost big dl" href="https://github.com/tokyomeltdown/comp-mirror/releases/latest/download/CompMirror.pkg">Download the trial</a>
     <dl>
-      <div><dt>Version</dt><dd><span id="ver">1.1.0</span> · <a href="https://github.com/tokyomeltdown/comp-mirror/releases" target="_blank" rel="noopener">Release notes</a></dd></div>
+      <div><dt>Version</dt><dd><span id="ver">1.1.1</span> · <a href="https://github.com/tokyomeltdown/comp-mirror/releases" target="_blank" rel="noopener">Release notes</a></dd></div>
       <div><dt>Formats</dt><dd>AU · VST3 · AAX</dd></div>
       <div><dt>System</dt><dd>macOS 12 or later<br>Apple silicon &amp; Intel<br>Signed &amp; notarized</dd></div>
     </dl>
@@ -215,7 +215,7 @@ footer a:hover{color:var(--ink)}
   /* ------------------------------------------------ the trial download */
   // The browser's own confirmation before the package downloads. The version and size are written here by hand:
   // change them with each release (Finder's size, in decimal megabytes). The version also fills the purchase box.
-  var DL = { version: '1.1.0', size: 9 };
+  var DL = { version: '1.1.1', size: 9 };
   document.getElementById('ver').textContent = DL.version;
   document.querySelectorAll('a.dl').forEach(function(a){
     a.addEventListener('click', function(e){
